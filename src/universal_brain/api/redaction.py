@@ -48,8 +48,9 @@ def redact_evidence_payload(payload: Union[Dict[str, Any], List[Any], str, Any])
     if isinstance(payload, dict):
         sanitized_dict = {}
         for k, v in payload.items():
-            # Redact key value if key matches sensitive naming
-            if any(secret_term in k.lower() for secret_term in ["secret", "password", "token", "auth", "api_key", "private_key"]):
+            # Normalize camelCase names before checking the existing secret-key vocabulary.
+            normalized_key = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", k).lower()
+            if any(secret_term in normalized_key for secret_term in ["secret", "password", "token", "auth", "api_key", "private_key"]):
                 sanitized_dict[k] = "[REDACTED]"
             else:
                 sanitized_dict[k] = redact_evidence_payload(v)
